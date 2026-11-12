@@ -216,6 +216,29 @@ restore makes cheap to survive.
 
 The single biggest free win is still: never pretty-print JSON (−47%).
 
+**Live, before and after v4** (measured 2026-11-12 on one machine; the v4 wiring and the 400k cap went in on
+2026-11-09, which is left out of both sides). Read from `~/.claude/projects` with `continuity_scan.py --since
+2026-11-02` and from the live audit `~/.ordo/compactions.tsv`. No sessions were run for the test.
+
+| Per request and per compaction | 2–8 Nov (7 days, before) | 10–12 Nov (3 days, after) | Change |
+|---|---|---|---|
+| Median context carried per request | 367k | 250k | **−32%** |
+| p90 context per request | 557k | 341k | **−39%** |
+| Largest context at a compaction | 957k | 368k | the cap holds |
+| Requests per day | 1,934 | 3,355 | +73% (more parallel lanes) |
+| Context tokens per day (requests × median) | ~712M | ~841M | +18%, all of it volume |
+| Compactions per 1,000 requests | 4.6 | 6.3 | +37%, the price of the cap |
+| Compactions with an anchor written | 92% | 99% | |
+| Distinctive words of the requests kept by the summary | 36% | 38% | unchanged |
+
+Verdict: **better per unit of work, unchanged in quality.** Each request carries about a third less context, and
+nothing runs to a near-1M window any more. Total daily spend rose only because the machine ran 73% more requests.
+The summary's own recall did not move, which is expected: v4 adds the restore block on top of the summary, and that
+block's gain is the replay table above, not something this split can see.
+
+Not controlled: three days after against seven before, different work on each side, and a model change in the
+same week. Treat it as a direction, not a benchmark. Re-run the same two commands after a fortnight to firm it up.
+
 ## Measure it on your own logs
 
 ```bash
