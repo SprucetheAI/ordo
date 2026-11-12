@@ -236,6 +236,27 @@ nothing runs to a near-1M window any more. Total daily spend rose only because t
 The summary's own recall did not move, which is expected: v4 adds the restore block on top of the summary, and that
 block's gain is the replay table above, not something this split can see.
 
+**What it saved and what it kept**, from the same data:
+
+| Metric | Value | How |
+|---|---|---|
+| Context tokens avoided per day | **~393M (−32%)** | 3,355 requests × (367k − 250k) |
+| Tool output trimmed by the PostToolUse meter | 0.4M a day, 2.2% | `~/.ordo/savings.jsonl`; small next to the cap |
+| Restore cost per compaction | 2,088 tokens (was 2,340) | replay, median |
+
+Replaying the shipped restore on each side's real compactions (`node tools/continuity_replay.mjs` on the 62 before
+and the 63 after):
+
+| Kept after compaction | Summary alone, after | Summary + ORDO, before | Summary + ORDO, after |
+|---|---|---|---|
+| Requests verbatim | 0.3% | 45.5% | **61.3%** |
+| Rule sentences | 35.6% | 61.0% | **71.4%** |
+| Distinctive words | 37.7% | 66.8% | **75.5%** |
+
+The replay runs the same restore code on both halves, so the before-to-after rise comes from the sessions' shape
+(shorter windows, fewer requests to carry per compaction), not from a code change. The quality gain that v4 delivers
+is the gap between the first and last columns: from almost nothing kept word for word to three in five.
+
 Not controlled: three days after against seven before, different work on each side, and a model change in the
 same week. Treat it as a direction, not a benchmark. Re-run the same two commands after a fortnight to firm it up.
 
