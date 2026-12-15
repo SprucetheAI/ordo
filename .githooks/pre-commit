@@ -1,0 +1,2 @@
+#!/bin/sh
+bash "$(dirname "$0")/size-guard.sh" || exit 1   # GIT-GUARD-01: no staged file over 1 MB

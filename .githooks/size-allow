@@ -1,0 +1,3 @@
+# GIT-GUARD-01 size-guard allow-list: one shell glob per line, matched against the repo path.
+# The exact paths below were already tracked over 1 MB on 2026-12-15: grandfathered so editing them
+# is not blocked. This list only shrinks; a new large file belongs in .gitignore or a backup stream.
